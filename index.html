@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Coin Shop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --gold: #FFD700; --gold2: #FFA500;
+      --accent: #00CFFF; --accent2: #0087FF;
+      --bg-dark: #0a1628; --bg-mid: #0f2044;
+      --card-bg: rgba(255,255,255,0.06);
+      --card-border: rgba(255,215,0,0.3);
+      --text: #fff; --sub: #b0c4de;
+      --success: #00e676; --danger: #ff1744;
+      --silver: #C0C0C0; --vip: #B04FFF;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Nunito', sans-serif; background: var(--bg-dark); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+    /* HERO */
+    .hero { position: relative; width: 100%; height: 310px; overflow: hidden; }
+    .hero img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; filter: brightness(0.48) saturate(1.3); }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to bottom, rgba(10,22,40,0.05) 0%, rgba(10,22,40,0.97) 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 26px;
+    }
+    .store-title {
+      font-family: 'Bangers', cursive;
+      font-size: clamp(2.6rem, 8vw, 4.8rem);
+      letter-spacing: 4px;
+      background: linear-gradient(90deg, #FFD700, #fff, #FFD700);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      filter: drop-shadow(0 0 24px rgba(255,215,0,0.7));
+      animation: titleGlow 3s ease-in-out infinite alternate;
+    }
+    @keyframes titleGlow {
+      from { filter: drop-shadow(0 0 10px rgba(255,215,0,0.4)); }
+      to   { filter: drop-shadow(0 0 36px rgba(255,215,0,1)); }
+    }
+    .store-subtitle { font-size: 0.88rem; color: var(--accent); font-weight: 700; letter-spacing: 3px; text-transform: uppercase; margin-top: 5px; }
+
+    /* TABS */
+    .tab-nav { display: flex; justify-content: center; gap: 10px; padding: 22px 16px 0; flex-wrap: wrap; }
+    .tab-btn {
+      font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.88rem;
+      letter-spacing: 1px; text-transform: uppercase; padding: 10px 22px;
+      border-radius: 50px; border: 2px solid rgba(255,215,0,0.35);
+      background: transparent; color: var(--sub); cursor: pointer; transition: all 0.3s;
+    }
+    .tab-btn.active { background: linear-gradient(135deg,#FFD700,#FFA500); border-color: transparent; color: #1a0a00; box-shadow: 0 0 20px rgba(255,165,0,0.5); }
+    .tab-btn:hover:not(.active) { border-color: var(--gold); color: var(--gold); }
+
+    /* MAIN */
+    .main { max-width: 1080px; margin: 0 auto; padding: 26px 15px 60px; }
+    .section-title { font-family: 'Bangers', cursive; font-size: 1.85rem; letter-spacing: 2px; color: var(--gold); margin-bottom: 6px; }
+    .section-divider { width: 55px; height: 3px; background: linear-gradient(90deg,var(--gold),transparent); margin-bottom: 22px; border-radius: 3px; }
+
+    /* COIN CARDS */
+    .packages-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 16px; }
+    .pkg-card {
+      position: relative; background: var(--card-bg);
+      border: 1.5px solid var(--card-border); border-radius: 20px;
+      padding: 24px 15px 18px; text-align: center; cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+      backdrop-filter: blur(8px); overflow: hidden;
+    }
+    .pkg-card::before {
+      content:''; position:absolute; inset:0;
+      background: radial-gradient(circle at 50% 0%, rgba(255,215,0,0.07), transparent 70%);
+      pointer-events:none;
+    }
+    .pkg-card:hover { transform: translateY(-6px) scale(1.02); box-shadow: 0 16px 40px rgba(255,215,0,0.2); border-color: var(--gold); }
+    .pkg-card.popular { border-color: var(--gold); background: rgba(255,215,0,0.08); box-shadow: 0 0 28px rgba(255,165,0,0.25); }
+    .badge-popular {
+      position:absolute; top:11px; right:-1px;
+      background: linear-gradient(135deg,#FFD700,#FF8C00); color:#1a0a00;
+      font-weight:900; font-size:0.6rem; letter-spacing:1px; text-transform:uppercase;
+      padding:4px 10px 4px 8px; border-radius:4px 0 0 4px; box-shadow:-2px 2px 8px rgba(0,0,0,0.3);
+    }
+    .coin-img { width:50px; height:50px; object-fit:contain; margin:0 auto 9px; display:block; animation:coinSpin 4s ease-in-out infinite; }
+    @keyframes coinSpin { 0%,100%{transform:rotateY(0deg)} 50%{transform:rotateY(180deg)} }
+    .pkg-coins { font-family:'Bangers',cursive; font-size:2rem; letter-spacing:1px; color:var(--gold); line-height:1; }
+    .pkg-coins-label { font-size:0.7rem; color:var(--sub); font-weight:700; letter-spacing:2px; text-transform:uppercase; margin-bottom:11px; }
+    .pkg-price {
+      display:inline-block; background:linear-gradient(135deg,var(--accent2),var(--accent));
+      color:#fff; font-weight:900; font-size:1.1rem; padding:5px 16px;
+      border-radius:50px; margin-top:3px; box-shadow:0 4px 14px rgba(0,135,255,0.35);
+    }
+    .pkg-per { font-size:0.68rem; color:var(--sub); margin-top:6px; }
+    .buy-btn {
+      display:block; width:100%; margin-top:13px; padding:9px 0;
+      border:none; border-radius:50px; font-family:'Nunito',sans-serif;
+      font-weight:900; font-size:0.85rem; letter-spacing:1px; text-transform:uppercase;
+      cursor:pointer; background:linear-gradient(135deg,#FFD700,#FF8C00);
+      color:#1a0a00; transition:opacity 0.2s, transform 0.2s;
+      box-shadow:0 4px 14px rgba(255,165,0,0.3);
+    }
+    .buy-btn:hover { opacity:0.9; transform:scale(1.04); }
+    .note-banner {
+      margin:26px 0 0; background:rgba(255,23,68,0.09); border:1px solid rgba(255,23,68,0.3);
+      border-radius:12px; padding:13px 18px; font-size:0.83rem; color:#ff6b8a;
+      font-weight:700; display:flex; align-items:center; gap:10px;
+    }
+
+    /* REDEEM TAB */
+    .redeem-section { display:none; }
+    .packages-section.hidden { display:none; }
+
+    .redeem-intro {
+      text-align:center; max-width:550px; margin:0 auto 28px;
+      color:var(--sub); font-size:0.92rem; line-height:1.65;
+    }
+    .redeem-intro strong { color:#fff; }
+
+    .tiers-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(255px,1fr)); gap:18px; }
+
+    .tier-card {
+      position:relative; border-radius:22px; padding:28px 20px 22px;
+      text-align:center; overflow:hidden; cursor:default;
+      transition:transform 0.3s, box-shadow 0.3s;
+      backdrop-filter:blur(10px);
+    }
+    .tier-card:hover { transform:translateY(-7px) scale(1.02); }
+
+    .tier-card.silver {
+      background:linear-gradient(145deg,rgba(192,192,192,0.11),rgba(168,168,168,0.04));
+      border:1.5px solid rgba(192,192,192,0.38);
+    }
+    .tier-card.silver:hover { box-shadow:0 16px 40px rgba(192,192,192,0.22); border-color:var(--silver); }
+    .tier-card.gold {
+      background:linear-gradient(145deg,rgba(255,215,0,0.11),rgba(255,140,0,0.04));
+      border:1.5px solid rgba(255,215,0,0.42);
+      box-shadow:0 0 26px rgba(255,215,0,0.12);
+    }
+    .tier-card.gold:hover { box-shadow:0 16px 44px rgba(255,215,0,0.28); border-color:var(--gold); }
+    .tier-card.vip {
+      background:linear-gradient(145deg,rgba(176,79,255,0.16),rgba(123,47,190,0.07));
+      border:1.5px solid rgba(176,79,255,0.48);
+      box-shadow:0 0 30px rgba(176,79,255,0.18);
+    }
+    .tier-card.vip:hover { box-shadow:0 16px 50px rgba(176,79,255,0.38); border-color:var(--vip); }
+
+    .tier-glow {
+      position:absolute; width:140px; height:140px; border-radius:50%;
+      top:-36px; right:-36px; filter:blur(48px); pointer-events:none; opacity:0.22;
+    }
+    .silver .tier-glow { background:#C0C0C0; }
+    .gold   .tier-glow { background:#FFD700; }
+    .vip    .tier-glow { background:#B04FFF; }
+
+    .tier-label {
+      display:inline-block; font-family:'Bangers',cursive; font-size:0.72rem;
+      letter-spacing:2px; padding:3px 13px; border-radius:50px; text-transform:uppercase; margin-bottom:13px;
+    }
+    .silver .tier-label { background:rgba(192,192,192,0.18); color:var(--silver); border:1px solid rgba(192,192,192,0.38); }
+    .gold   .tier-label { background:rgba(255,215,0,0.13);   color:var(--gold);   border:1px solid rgba(255,215,0,0.38); }
+    .vip    .tier-label { background:rgba(176,79,255,0.18);  color:#D080FF;       border:1px solid rgba(176,79,255,0.48); }
+
+    .tier-icon { font-size:3rem; display:block; margin-bottom:8px; }
+    .tier-name { font-family:'Bangers',cursive; font-size:1.9rem; letter-spacing:2px; margin-bottom:5px; }
+    .silver .tier-name { color:var(--silver); }
+    .gold   .tier-name { color:var(--gold); }
+    .vip    .tier-name { color:#D080FF; }
+
+    .tier-desc { color:var(--sub); font-size:0.82rem; margin-bottom:14px; line-height:1.5; }
+
+    .tier-perks { list-style:none; margin-bottom:18px; text-align:left; }
+    .tier-perks li {
+      font-size:0.8rem; font-weight:700; padding:5px 0;
+      display:flex; align-items:center; gap:8px; color:#cde;
+      border-bottom:1px solid rgba(255,255,255,0.05);
+    }
+    .tier-perks li:last-child { border-bottom:none; }
+    .perk-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+    .silver .perk-dot { background:var(--silver); }
+    .gold   .perk-dot { background:var(--gold); }
+    .vip    .perk-dot { background:#D080FF; }
+
+    .tier-price { font-family:'Bangers',cursive; font-size:2.3rem; letter-spacing:1px; }
+    .silver .tier-price { color:var(--silver); }
+    .gold   .tier-price { color:var(--gold); }
+    .vip    .tier-price { color:#D080FF; }
+    .tier-price-sub { font-size:0.72rem; color:var(--sub); font-weight:700; margin-bottom:15px; }
+
+    .tier-buy-btn {
+      display:block; width:100%; padding:11px 0; border:none;
+      border-radius:50px; font-family:'Nunito',sans-serif; font-weight:900;
+      font-size:0.88rem; letter-spacing:1px; text-transform:uppercase; cursor:pointer;
+      transition:opacity 0.2s, transform 0.2s;
+    }
+    .tier-buy-btn:hover { opacity:0.9; transform:scale(1.03); }
+    .silver .tier-buy-btn { background:linear-gradient(135deg,#C0C0C0,#888); color:#111; box-shadow:0 4px 14px rgba(192,192,192,0.28); }
+    .gold   .tier-buy-btn { background:linear-gradient(135deg,#FFD700,#FF8C00); color:#1a0a00; box-shadow:0 4px 16px rgba(255,165,0,0.38); }
+    .vip    .tier-buy-btn { background:linear-gradient(135deg,#B04FFF,#7B2FBE); color:#fff; box-shadow:0 4px 18px rgba(176,79,255,0.48); }
+
+    .delivery-info {
+      margin-top:24px; background:rgba(0,207,255,0.07);
+      border:1px solid rgba(0,207,255,0.22); border-radius:14px;
+      padding:15px 18px; font-size:0.84rem; color:var(--accent);
+      font-weight:700; display:flex; align-items:flex-start; gap:10px; line-height:1.6;
+    }
+    .delivery-info .di-icon { font-size:1.3rem; flex-shrink:0; }
+
+    /* MODAL */
+    .modal-overlay {
+      display:none; position:fixed; inset:0;
+      background:rgba(0,0,0,0.75); backdrop-filter:blur(5px);
+      z-index:100; align-items:center; justify-content:center;
+    }
+    .modal-overlay.open { display:flex; }
+    .modal {
+      background:var(--bg-mid); border-radius:22px; padding:32px 26px;
+      max-width:410px; width:92%; text-align:center;
+      animation:modalIn 0.28s ease;
+    }
+    @keyframes modalIn { from{transform:scale(0.82);opacity:0} to{transform:scale(1);opacity:1} }
+    .modal.silver { border:1.5px solid rgba(192,192,192,0.45); box-shadow:0 0 44px rgba(192,192,192,0.18); }
+    .modal.gold   { border:1.5px solid rgba(255,215,0,0.55);   box-shadow:0 0 44px rgba(255,215,0,0.22); }
+    .modal.vip    { border:1.5px solid rgba(176,79,255,0.55);  box-shadow:0 0 52px rgba(176,79,255,0.28); }
+
+    .modal-badge {
+      display:inline-block; font-size:0.72rem; font-family:'Bangers',cursive;
+      letter-spacing:2px; padding:4px 14px; border-radius:50px;
+      text-transform:uppercase; margin-bottom:9px;
+    }
+    .modal-badge.silver { background:rgba(192,192,192,0.15); color:var(--silver); border:1px solid rgba(192,192,192,0.38); }
+    .modal-badge.gold   { background:rgba(255,215,0,0.12);   color:var(--gold);   border:1px solid rgba(255,215,0,0.38); }
+    .modal-badge.vip    { background:rgba(176,79,255,0.15);  color:#D080FF;       border:1px solid rgba(176,79,255,0.48); }
+
+    .modal h2 { font-family:'Bangers',cursive; font-size:1.65rem; letter-spacing:2px; margin-bottom:3px; }
+    .modal-price { font-family:'Bangers',cursive; font-size:2.1rem; margin:5px 0 3px; }
+    .modal-price.silver { color:var(--silver); }
+    .modal-price.gold   { color:var(--gold); }
+    .modal-price.vip    { color:#D080FF; }
+    .modal p { color:var(--sub); font-size:0.84rem; margin:9px 0 16px; line-height:1.5; }
+
+    .modal-form input {
+      width:100%; padding:11px 15px; border-radius:11px;
+      border:1.5px solid rgba(255,255,255,0.11);
+      background:rgba(255,255,255,0.05); color:#fff;
+      font-family:'Nunito',sans-serif; font-size:0.9rem;
+      outline:none; margin-bottom:9px; transition:border-color 0.3s;
+    }
+    .modal-form input:focus { border-color:var(--gold); }
+    .modal-form input::placeholder { color:rgba(255,255,255,0.22); }
+
+    .modal-actions { display:flex; gap:9px; margin-top:4px; }
+    .modal-confirm {
+      flex:1; padding:11px; border:none; border-radius:50px;
+      font-family:'Nunito',sans-serif; font-weight:900; font-size:0.87rem;
+      cursor:pointer; transition:opacity 0.2s;
+    }
+    .modal-confirm.silver { background:linear-gradient(135deg,#C0C0C0,#888); color:#111; }
+    .modal-confirm.gold   { background:linear-gradient(135deg,#FFD700,#FF8C00); color:#1a0a00; }
+    .modal-confirm.vip    { background:linear-gradient(135deg,#B04FFF,#7B2FBE); color:#fff; }
+    .modal-confirm:hover { opacity:0.88; }
+    .modal-cancel {
+      flex:1; padding:11px; border:1.5px solid rgba(255,255,255,0.11);
+      border-radius:50px; font-family:'Nunito',sans-serif; font-weight:900; font-size:0.87rem;
+      cursor:pointer; background:transparent; color:var(--sub);
+    }
+
+    /* TOAST */
+    .toast {
+      position:fixed; bottom:26px; left:50%;
+      transform:translateX(-50%) translateY(80px);
+      background:#111; border:1.5px solid var(--success);
+      color:var(--success); font-weight:800; padding:11px 24px;
+      border-radius:50px; font-size:0.9rem; z-index:200;
+      transition:transform 0.4s cubic-bezier(.175,.885,.32,1.275),opacity 0.4s;
+      opacity:0; white-space:nowrap; max-width:90vw; text-align:center;
+    }
+    .toast.error { border-color:var(--danger); color:var(--danger); }
+    .toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+
+    /* STARS */
+    .stars { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+    .star { position:absolute; width:2px; height:2px; background:#fff; border-radius:50%; animation:twinkle var(--d) ease-in-out infinite; opacity:0; }
+    @keyframes twinkle { 0%,100%{opacity:0} 50%{opacity:var(--o)} }
+    .main, .hero, .tab-nav { position:relative; z-index:1; }
+
+    @media(max-width:500px) {
+      .tiers-grid { grid-template-columns:1fr; }
+      .packages-grid { grid-template-columns:repeat(2,1fr); }
+    }
+  </style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+
+<!-- Hero -->
+<div class="hero">
+  <img src="image.jpg" alt="Banner"/>
+  <div class="hero-overlay">
+    <div class="store-title">🪙 Coin Shop</div>
+    <div class="store-subtitle">✦ Instant Delivery • Trusted Store ✦</div>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="switchTab('coins')">🪙 Buy Coins</button>
+  <button class="tab-btn" onclick="switchTab('redeem')">🎟️ Buy Redeem Code</button>
+</div>
+
+<div class="main">
+
+  <!-- COIN PACKAGES -->
+  <div class="packages-section" id="tab-coins">
+    <div class="section-title">Choose a Package</div>
+    <div class="section-divider"></div>
+    <div class="packages-grid" id="packagesGrid"></div>
+    <div class="note-banner">⚠️ Coins are for in-game use only. No refund after delivery.</div>
+  </div>
+
+  <!-- REDEEM CODE -->
+  <div class="redeem-section" id="tab-redeem">
+    <div class="section-title">Buy Redeem Code</div>
+    <div class="section-divider"></div>
+
+    <div class="redeem-intro">
+      Choose your <strong>Redeem Code tier</strong> below. After payment, our admin will send your unique code via <strong>WhatsApp / Messenger</strong> — use it directly in the game to claim your reward!
+    </div>
+
+    <div class="tiers-grid" id="tiersGrid"></div>
+
+    <div class="delivery-info">
+      <span class="di-icon">💬</span>
+      <div>After placing your order, admin will contact you via <strong>WhatsApp or Messenger</strong> to verify payment and deliver your code. Please provide a valid contact number or Facebook profile link.</div>
+    </div>
+
+    <div class="note-banner" style="margin-top:14px;">⚠️ Redeem codes are single-use only. No refund after code is delivered.</div>
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="buyModal">
+  <div class="modal" id="modalBox">
+    <div class="modal-badge" id="modalBadge"></div>
+    <h2 id="modalTitle"></h2>
+    <div class="modal-price" id="modalPrice"></div>
+    <p id="modalDesc"></p>
+    <div class="modal-form">
+      <input type="text" id="buyerName"    placeholder="Your Name *"/>
+      <input type="text" id="buyerUID"     placeholder="Game UID / Username (optional)"/>
+      <input type="tel"  id="buyerPhone"   placeholder="WhatsApp / Phone Number *"/>
+      <input type="text" id="buyerContact" placeholder="Messenger / FB Profile Link (optional)"/>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-confirm" id="confirmBtn" onclick="confirmOrder()">✦ Place Order ✦</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =============================================
+   ✅ EDIT STORE CONFIG HERE
+   — Change prices, packages, tiers anytime
+============================================= */
+const CONFIG = {
+  currency: "BDT",
+
+  /* Coin packages */
+  packages: [
+    { coins: 1000,  price: 20,  popular: false },
+    { coins: 2000,  price: 35,  popular: false },
+    { coins: 4000,  price: 60,  popular: true  },
+    { coins: 7000,  price: 90,  popular: false },
+    { coins: 10000, price: 130, popular: true  },
+  ],
+
+  /* Redeem code tiers — edit price & perks freely */
+  tiers: [
+    {
+      id: "silver",
+      icon: "🥈",
+      name: "Silver Code",
+      desc: "Perfect for beginners. Get started with a great reward!",
+      price: 49,
+      popular: false,
+      perks: [
+        "500 In-game Coins",
+        "1x Rare Item Box",
+        "7-day XP Boost",
+      ]
+    },
+    {
+      id: "gold",
+      icon: "🥇",
+      name: "Gold Code",
+      desc: "Best value! Most popular among active players.",
+      price: 99,
+      popular: true,
+      perks: [
+        "1500 In-game Coins",
+        "3x Epic Item Box",
+        "15-day XP Boost",
+        "Exclusive Gold Frame",
+      ]
+    },
+    {
+      id: "vip",
+      icon: "👑",
+      name: "VIP Code",
+      desc: "Ultimate tier for elite players. Maximum rewards!",
+      price: 199,
+      popular: false,
+      perks: [
+        "5000 In-game Coins",
+        "10x Legendary Box",
+        "30-day Full Boost",
+        "VIP Badge & Title",
+        "Priority Admin Support",
+      ]
+    }
+  ]
+};
+
+/* Build coin cards */
+CONFIG.packages.forEach(pkg => {
+  const perCoin = (pkg.price / pkg.coins * 100).toFixed(2);
+  const el = document.createElement('div');
+  el.className = 'pkg-card' + (pkg.popular ? ' popular' : '');
+  el.innerHTML = `
+    ${pkg.popular ? '<div class="badge-popular">⭐ Popular</div>' : ''}
+    <img src="coin.png" alt="coin" class="coin-img" onerror="this.style.fontSize='2.8rem';this.outerHTML='<div class=coin-img style=font-size:2.8rem;display:flex;align-items:center;justify-content:center>🪙</div>'"/>
+    <div class="pkg-coins">${pkg.coins.toLocaleString()}</div>
+    <div class="pkg-coins-label">Coins</div>
+    <div class="pkg-price">${pkg.price} ${CONFIG.currency}</div>
+    <div class="pkg-per">${perCoin} paisa per coin</div>
+    <button class="buy-btn" onclick="openModal('coin',${pkg.coins},${pkg.price})">Buy Now →</button>
+  `;
+  document.getElementById('packagesGrid').appendChild(el);
+});
+
+/* Build tier cards */
+CONFIG.tiers.forEach(t => {
+  const perks = t.perks.map(p => `<li><span class="perk-dot"></span>${p}</li>`).join('');
+  const el = document.createElement('div');
+  el.className = `tier-card ${t.id}`;
+  el.innerHTML = `
+    <div class="tier-glow"></div>
+    ${t.popular ? '<div class="badge-popular">⭐ Most Popular</div>' : ''}
+    <div class="tier-label">${t.id.toUpperCase()} TIER</div>
+    <span class="tier-icon">${t.icon}</span>
+    <div class="tier-name">${t.name}</div>
+    <div class="tier-desc">${t.desc}</div>
+    <ul class="tier-perks">${perks}</ul>
+    <div class="tier-price">${t.price} BDT</div>
+    <div class="tier-price-sub">One-time purchase</div>
+    <button class="tier-buy-btn" onclick="openModal('redeem','${t.id}',${t.price},'${t.name}','${t.icon}')">🛒 Buy ${t.name}</button>
+  `;
+  document.getElementById('tiersGrid').appendChild(el);
+});
+
+/* Tab switch */
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) =>
+    b.classList.toggle('active',(i===0&&tab==='coins')||(i===1&&tab==='redeem'))
+  );
+  document.getElementById('tab-coins').classList.toggle('hidden', tab !== 'coins');
+  document.getElementById('tab-redeem').style.display = tab === 'redeem' ? 'block' : 'none';
+}
+
+/* Modal */
+let currentOrder = {};
+
+function openModal(type, arg1, price, name='', icon='') {
+  const tierClass = type === 'coin' ? 'gold' : arg1;
+  currentOrder = { type, price, tierClass,
+    label: type === 'coin' ? `${arg1.toLocaleString()} Coins` : `${icon} ${name}`
+  };
+
+  const box = document.getElementById('modalBox');
+  box.className = `modal ${tierClass}`;
+
+  const badge = document.getElementById('modalBadge');
+  badge.className = `modal-badge ${tierClass}`;
+  badge.textContent = type === 'coin' ? '🪙 Coin Package' : `${icon} ${arg1.toUpperCase()} TIER`;
+
+  document.getElementById('modalTitle').textContent = type === 'coin' ? `${arg1.toLocaleString()} Coins` : name;
+  const mp = document.getElementById('modalPrice');
+  mp.className = `modal-price ${tierClass}`;
+  mp.textContent = `${price} BDT`;
+
+  document.getElementById('modalDesc').textContent = type === 'coin'
+    ? 'Coins will be delivered to your game account. Please provide your details.'
+    : 'After payment, admin will contact you via WhatsApp/Messenger with your unique code.';
+
+  document.getElementById('confirmBtn').className = `modal-confirm ${tierClass}`;
+  ['buyerName','buyerUID','buyerPhone','buyerContact'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('buyModal').classList.add('open');
+}
+function closeModal() { document.getElementById('buyModal').classList.remove('open'); }
+
+function confirmOrder() {
+  const name  = document.getElementById('buyerName').value.trim();
+  const phone = document.getElementById('buyerPhone').value.trim();
+  if (!name)  { showToast('Please enter your name!', true); return; }
+  if (!phone) { showToast('Please enter your phone number!', true); return; }
+  closeModal();
+  showToast(currentOrder.type === 'coin'
+    ? `✅ Order placed! ${currentOrder.label} — ${currentOrder.price} BDT`
+    : `✅ ${currentOrder.label} ordered! Admin will contact you via WhatsApp/Messenger soon. 💬`
+  );
+}
+
+/* Toast */
+let tt;
+function showToast(msg, err=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (err ? ' error' : '');
+  void t.offsetWidth;
+  t.classList.add('show');
+  clearTimeout(tt);
+  tt = setTimeout(() => t.classList.remove('show'), 3800);
+}
+
+/* Stars */
+for (let i=0;i<80;i++) {
+  const s = document.createElement('div');
+  s.className='star';
+  s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*4}s;--o:${0.3+Math.random()*0.7};animation-delay:${Math.random()*4}s`;
+  document.getElementById('stars').appendChild(s);
+}
+
+document.getElementById('buyModal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+</script>
+</body>
+</html>
